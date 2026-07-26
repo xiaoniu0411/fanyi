@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>古文学习</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:#eef3f9}
+.app{display:flex;height:100vh}
+.sidebar{width:240px;background:#2f5d9f;color:#fff;padding:20px}
+.sidebar h2{margin:0 0 20px}
+.lesson{padding:12px;border-radius:8px;cursor:pointer;margin-bottom:8px}
+.lesson.active,.lesson:hover{background:#4d79b8}
+.main{flex:1;padding:24px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+button{padding:8px 16px;border:none;border-radius:8px;background:#2f5d9f;color:#fff;cursor:pointer}
+#reader,#quiz{height:calc(100% - 60px);overflow:auto}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.original{font-size:22px}
+.translation{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #ddd;color:#444}
+.toggle{color:#2f5d9f;margin-top:12px;cursor:pointer}
+#quiz{display:none;text-align:center}
+#question{font-size:28px;margin:40px 0}
+input{width:80%;max-width:700px;padding:12px;font-size:18px}
+#answer{display:none;margin-top:20px;background:#fff;padding:18px;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sidebar">
+<h2>课文</h2>
+<div class="lesson active">庖丁解牛</div>
+<div class="lesson">公输</div>
+</div>
+<div class="main">
+<div class="top">
+<h2 id="title">庖丁解牛</h2>
+<button id="modeBtn">📝 默写模式</button>
+</div>
+
+<div id="reader"></div>
+
+<div id="quiz">
+<h3 id="progress"></h3>
+<div id="question"></div>
+<input id="userInput" placeholder="请输入翻译后按 Enter">
+<br><br>
+<button id="actionBtn">显示答案</button>
+<div id="answer"></div>
+</div>
+</div>
+</div>
+
+<script>
+const lessons={
+"庖丁解牛":[
+{text:"请把庖丁解牛原文贴到这里。",translation:"请把对应翻译贴到这里。"}
+],
+"公输":[
+{text:"请把公输原文贴到这里。",translation:"请把对应翻译贴到这里。"}
+]
+};
+
+let current="庖丁解牛";
+let quiz=[],index=0,show=false;
+
+function renderReader(){
+ const box=document.getElementById("reader");
+ box.innerHTML="";
+ lessons[current].forEach(item=>{
+   const card=document.createElement("div");
+   card.className="card";
+   card.innerHTML=`
+   <div class="original">${item.text}</div>
+   <div class="toggle">▼ 显示翻译</div>
+   <div class="translation">${item.translation}</div>`;
+   const t=card.querySelector(".toggle");
+   const tr=card.querySelector(".translation");
+   t.onclick=()=>{
+      if(tr.style.display==="block"){
+        tr.style.display="none";
+        t.innerText="▼ 显示翻译";
+      }else{
+        tr.style.display="block";
+        t.innerText="▲ 隐藏翻译";
+      }
+   };
+   box.appendChild(card);
+ });
+}
+
+function shuffle(a){
+ let arr=[...a];
+ for(let i=arr.length-1;i>0;i--){
+   let j=Math.floor(Math.random()*(i+1));
+   [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr;
+}
+
+function startQuiz(){
+ quiz=shuffle(lessons[current]);
+ index=0;
+ nextQuestion();
+}
+
+function nextQuestion(){
+ if(index>=quiz.length){
+   document.getElementById("progress").innerText="🎉 全部完成";
+   document.getElementById("question").innerText="";
+   document.getElementById("answer").style.display="block";
+   document.getElementById("answer").innerHTML="本课已完成，重新切换模式即可再次随机。";
+   return;
+ }
+ show=false;
+ document.getElementById("userInput").value="";
+ document.getElementById("answer").style.display="none";
+ document.getElementById("progress").innerText=`第 ${index+1} / ${quiz.length} 题`;
+ document.getElementById("question").innerText=quiz[index].text;
+ document.getElementById("actionBtn").innerText="显示答案";
+}
+
+function action(){
+ if(!show){
+   document.getElementById("answer").style.display="block";
+   document.getElementById("answer").innerHTML="<b>正确答案：</b><br>"+quiz[index].translation;
+   document.getElementById("actionBtn").innerText="下一题";
+   show=true;
+ }else{
+   index++;
+   nextQuestion();
+ }
+}
+
+document.getElementById("actionBtn").onclick=action;
+document.getElementById("userInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")action();
+});
+
+document.getElementById("modeBtn").onclick=()=>{
+ const reader=document.getElementById("reader");
+ const quizDiv=document.getElementById("quiz");
+ if(reader.style.display==="none"){
+   reader.style.display="block";
+   quizDiv.style.display="none";
+   modeBtn.innerText="📝 默写模式";
+ }else{
+   reader.style.display="none";
+   quizDiv.style.display="block";
+   modeBtn.innerText="📖 阅读模式";
+   startQuiz();
+ }
+};
+
+document.querySelectorAll(".lesson").forEach(el=>{
+ el.onclick=()=>{
+   document.querySelectorAll(".lesson").forEach(x=>x.classList.remove("active"));
+   el.classList.add("active");
+   current=el.innerText;
+   document.getElementById("title").innerText=current;
+   renderReader();
+ };
+});
+
+renderReader();
+</script>
+</body>
+</html>
