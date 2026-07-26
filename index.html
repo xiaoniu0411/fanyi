@@ -7,12 +7,38 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:#eef3f9}
-.app{display:flex;height:100vh}
-.sidebar{width:240px;background:#2f5d9f;color:#fff;padding:20px}
-.sidebar h2{margin:0 0 20px}
-.lesson{padding:12px;border-radius:8px;cursor:pointer;margin-bottom:8px}
-.lesson.active,.lesson:hover{background:#4d79b8}
-.main{flex:1;padding:24px;overflow:hidden}
+@media (max-width:768px){
+
+.app{
+    display:block;
+}
+
+.sidebar{
+    width:100%;
+    display:flex;
+    overflow-x:auto;
+    white-space:nowrap;
+    padding:10px;
+    gap:10px;
+}
+
+.sidebar h2{
+    display:none;
+}
+
+.lesson{
+    flex:0 0 auto;
+    margin:0;
+    padding:10px 18px;
+    border-radius:999px;
+}
+
+.main{
+    width:100%;
+    padding:15px;
+}
+
+}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 button{padding:8px 16px;border:none;border-radius:8px;background:#2f5d9f;color:#fff;cursor:pointer}
 #reader,#quiz{height:calc(100% - 60px);overflow:auto}
